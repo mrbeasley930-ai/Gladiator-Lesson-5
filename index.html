@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5 · Gladiator Dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--travertine:#e7d8b6;--travertine-dk:#cdb888;--stone-line:#b09a6a;
+        --red:#7c1a16;--red-dk:#5a110e;--gold:#c9a227;--gold-lt:#e7c75a;
+        --ink:#2a1f15;--ink-soft:#4a3a28;--parch:#f3e8cd;--green:#3c5a3c;--blue:#2c4a63}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'EB Garamond',Georgia,serif;color:var(--ink);
+       background:radial-gradient(ellipse at 50% -10%,#3a1410,#2a0e0b 45%,#1c0908);min-height:100vh;padding-bottom:50px}
+  .crown{height:14px;background:repeating-linear-gradient(90deg,var(--gold) 0 26px,var(--red-dk) 26px 52px)}
+  .back{position:absolute;left:18px;top:24px;color:var(--gold-lt);text-decoration:none;font-family:'Cinzel';font-size:.78rem;letter-spacing:.1em;z-index:9}
+
+  header{text-align:center;padding:24px 20px 4px}
+  .trial{font-family:'Cinzel';color:var(--gold-lt);letter-spacing:.3em;font-size:.72rem;text-transform:uppercase}
+  h1{font-family:'Cinzel';font-weight:900;color:var(--parch);font-size:clamp(1.5rem,5vw,2.4rem);letter-spacing:.03em;text-shadow:0 3px 0 #000;margin-top:5px}
+  .who{color:#e9d9b6;font-size:.92rem;margin-top:8px;min-height:1.2em}
+
+  .prog{max-width:760px;margin:14px auto 0;padding:0 18px;display:flex;gap:5px}
+  .prog .seg{flex:1;height:7px;border-radius:5px;background:#5a3a2a;border:1px solid var(--gold);overflow:hidden}
+  .prog .seg.done{background:var(--gold)}
+  .prog .seg.cur{background:var(--gold-lt);box-shadow:0 0 8px var(--gold-lt)}
+
+  .stage{max-width:760px;margin:16px auto 0;padding:0 18px}
+  .panel{background:linear-gradient(180deg,var(--travertine),var(--travertine-dk));
+         border:3px solid var(--stone-line);border-radius:18px;padding:24px;
+         box-shadow:0 16px 30px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.45)}
+  .pstep{font-family:'Cinzel';color:var(--gold);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}
+  .ptitle{font-family:'Cinzel';font-weight:700;color:var(--red-dk);font-size:1.3rem;margin:3px 0 6px}
+  .ptext{font-size:1.02rem;color:var(--ink-soft);margin-bottom:12px}
+  .ptext i,.ptext b{color:var(--red-dk)}
+  .lat{font-family:'Cinzel';color:var(--red-dk);font-weight:700;font-style:normal}
+
+  label.f{display:block;font-family:'Cinzel';font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:12px 0 4px}
+  input[type=text],input[type=number],select,textarea{width:100%;font-family:'EB Garamond',serif;font-size:1rem;color:var(--ink);
+     background:var(--parch);border:2px solid var(--stone-line);border-radius:9px;padding:9px 11px}
+  textarea{min-height:72px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red)}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:160px}
+
+  .talk{background:rgba(44,74,99,.1);border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:9px 13px;margin:10px 0;font-size:.92rem}
+  .talk b{font-family:'Cinzel';font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:2px}
+
+  .opts{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .opt{display:block;text-align:left;cursor:pointer;font-family:'EB Garamond',serif;font-size:1rem;
+       background:var(--parch);border:2px solid var(--stone-line);border-radius:11px;padding:12px 14px;color:var(--ink);transition:.14s}
+  .opt:hover{border-color:var(--red);transform:translateX(3px)}
+  .opt.sel{border-color:var(--red);background:#fff;box-shadow:0 4px 12px rgba(124,26,22,.25)}
+  .opt b{font-family:'Cinzel';font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2px}
+  .opt.ok{border-color:var(--green);background:#eef6ec}
+  .opt.bad{border-color:#b3402f;background:#fbecea}
+
+  /* retrieval starter */
+  .retq{margin:12px 0}
+  .retq .qn{font-family:'Cinzel';font-size:.7rem;letter-spacing:.03em;color:var(--red);text-transform:uppercase;margin-bottom:5px}
+  .retscore{font-family:'Cinzel';font-size:.82rem;margin-top:12px;padding:9px 12px;border-radius:8px;background:rgba(201,162,39,.16);border:1px solid var(--gold);color:var(--red-dk);display:none}
+  .retscore.show{display:block}
+  .opts.locked .opt{pointer-events:none;opacity:.92;cursor:default}
+
+  /* sentence-starter hint reveal */
+  .hint{display:none;margin-top:8px}
+  .hint.show{display:block}
+
+  /* compare-with-a-model self-assessment */
+  .modelans{display:none;margin-top:8px;background:#fff;border:2px solid var(--gold);border-radius:10px;padding:11px 13px;font-size:.95rem}
+  .modelans.show{display:block}
+  .modelans .ml{font-family:'Cinzel';font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+  .selfrate{margin-top:9px;font-size:.88rem}
+  .selfrate .sr-lbl{font-family:'Cinzel';font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:5px}
+  .selfrate .srbtns{display:flex;gap:7px;flex-wrap:wrap}
+  .selfrate button{font-family:'Cinzel';font-size:.66rem;border:2px solid var(--stone-line);border-radius:18px;padding:6px 12px;cursor:pointer;background:var(--parch);color:var(--ink-soft)}
+  .selfrate button.sel{border-color:var(--green);background:#eef6ec;color:var(--green)}
+
+  /* in-the-moment hinge check */
+  .hingebox{background:rgba(60,90,60,.08);border:1px dashed var(--green);border-radius:10px;padding:11px 14px;margin:10px 0}
+  .hingebox .ht{font-family:'Cinzel';font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+  .hingeres{font-family:'Cinzel';font-size:.78rem;margin-top:8px;display:none}
+  .hingeres.show{display:block}
+  .hingeres.good{color:var(--green)}.hingeres.bad{color:#b3402f}
+
+  .evid{background:rgba(124,26,22,.09);border-left:4px solid var(--red);border-radius:0 10px 10px 0;padding:12px 14px;margin:12px 0}
+  .evid .t{font-family:'Cinzel';font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:var(--red)}
+  .evid .b{margin-top:5px;font-size:.98rem}
+  .evid .b .lat{font-family:'Cinzel';color:var(--red-dk);font-weight:700}
+  .evid .cite{font-size:.74rem;color:var(--ink-soft);margin-top:5px;font-style:italic}
+
+  /* reading tier */
+  .tier-plain{display:none}
+  body.plain .tier-full{display:none}
+  body.plain .tier-plain{display:inline}
+  .readbar{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:4px}
+  .readbar .rl{font-family:'Cinzel';font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .readbar button{font-family:'Cinzel';font-size:.6rem;letter-spacing:.04em;text-transform:uppercase;border:2px solid var(--stone-line);
+          border-radius:16px;padding:5px 12px;cursor:pointer;background:var(--parch);color:var(--ink-soft)}
+  .readbar button.sel{border-color:var(--green);background:#eef6ec;color:var(--green)}
+
+  /* Latin vocab box */
+  .verba{background:rgba(201,162,39,.14);border:1px solid var(--gold);border-radius:10px;padding:12px 14px;margin:12px 0}
+  .verba .vt{font-family:'Cinzel';font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+  .verba table{width:100%;border-collapse:collapse;font-size:.92rem}
+  .verba td{padding:3px 6px;vertical-align:top;border-bottom:1px solid rgba(176,154,106,.4)}
+  .verba td.w{font-family:'Cinzel';color:var(--red-dk);font-weight:700;white-space:nowrap;width:38%}
+  .verba .foot{font-size:.8rem;color:var(--ink-soft);font-style:italic;margin-top:7px}
+  .quote-lat{background:#fff;border:2px dashed var(--red);border-radius:9px;padding:9px 12px;margin:8px 0;font-family:'Cinzel';color:var(--red-dk);font-size:1rem;text-align:center;letter-spacing:.02em}
+
+  .keyidea{background:rgba(201,162,39,.16);border:1px solid var(--gold);border-radius:10px;padding:10px 13px;margin:6px 0;font-size:.96rem}
+  .keyidea b{font-family:'Cinzel';color:var(--red-dk)}
+
+  /* ===== tombstone decoder (signature interaction) ===== */
+  .stele{background:linear-gradient(180deg,#d9c79f,#c3ad7e);border:3px solid #8c7448;border-radius:14px 14px 8px 8px;
+         padding:16px 18px;margin:10px 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 18px rgba(0,0,0,.3)}
+  .stele .sh{font-family:'Cinzel';font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red-dk);text-align:center;margin-bottom:8px}
+  .stele .carve{font-family:'Cinzel';color:#3a2c18;text-align:center;font-size:1.05rem;letter-spacing:.06em;line-height:1.9;
+         text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  .stele .carve span{white-space:nowrap}
+  .numref{font-size:.84rem;color:var(--ink-soft);background:rgba(60,90,60,.10);border:1px solid var(--green);border-radius:8px;padding:8px 11px;margin:8px 0}
+  .numref b{font-family:'Cinzel';color:var(--green)}
+  .tombrows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .tombrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--parch);border:1.5px solid var(--stone-line);border-radius:9px;padding:8px 10px}
+  .tombrow .tk{flex:0 0 120px;font-family:'Cinzel';color:var(--red-dk);font-weight:700;font-size:.95rem}
+  .tombrow select{flex:1;min-width:150px}
+  .tombrow .numin{flex:0 0 96px}
+  .tombrow .numin input{text-align:center}
+  .tombrow.ok{border-color:var(--green);background:#eef6ec}
+  .tombrow.bad{border-color:#b3402f;background:#fbecea}
+  .tombres{font-family:'Cinzel';font-size:.8rem;margin-top:10px;padding:9px 11px;border-radius:8px;display:none}
+  .tombres.show{display:block}
+  .tombres.win{background:#eef6ec;border:1px solid var(--green);color:var(--green)}
+  .tombres.no{background:#fbecea;border:1px solid #b3402f;color:#b3402f}
+  .transl{background:#fff;border:2px solid var(--gold);border-radius:10px;padding:11px 13px;margin-top:10px;font-size:.96rem;display:none}
+  .transl.show{display:block}
+  .transl b{font-family:'Cinzel';color:var(--red-dk)}
+
+  /* ===== fate estimator (enquiry) ===== */
+  .faterows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .faterow{background:var(--parch);border:1.5px solid var(--stone-line);border-radius:9px;padding:9px 11px}
+  .faterow .fw{font-family:'Cinzel';color:var(--red-dk);font-weight:700;font-size:.92rem;margin-bottom:5px}
+  .faterow select{width:100%}
+  .faterow .real{font-size:.9rem;margin-top:7px;display:none;border-top:1px dashed var(--stone-line);padding-top:7px}
+  .faterow .real.show{display:block}
+  .faterow .real b{font-family:'Cinzel';color:var(--green)}
+  .faterow .real .verdict{font-family:'Cinzel';font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--red)}
+  .checkres{font-family:'Cinzel';font-size:.72rem;letter-spacing:.04em;margin-top:8px;color:var(--ink-soft)}
+  .checkres.good{color:var(--green)}
+  .checkres.bad{color:#b3402f}
+
+  /* card builder */
+  .cardrows{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+  .cardrows .sr{display:flex;align-items:center;gap:10px}
+  .cardrows .sr label{flex:0 0 130px;font-family:'Cinzel';font-size:.62rem;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft)}
+  .cardrows .sr.focus label{color:var(--red);font-weight:700}
+  .cardrows .sr input{flex:0 0 80px}
+  .cardrows .sr .bar{flex:1;height:9px;background:#d8c49a;border:1px solid #bfa978;border-radius:6px;overflow:hidden}
+  .cardrows .sr .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}
+  .refstats{font-size:.86rem;color:var(--ink-soft);background:rgba(60,90,60,.10);border:1px solid var(--green);border-radius:8px;padding:8px 11px;margin-top:8px;display:none}
+  .refstats.show{display:block}
+  .refstats b{font-family:'Cinzel';color:var(--green);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:2px}
+
+  /* epitaph builder */
+  .epgrid{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .epgrid .epf{flex:1;min-width:90px}
+  .epgrid .epf label{display:block;font-family:'Cinzel';font-size:.56rem;letter-spacing:.03em;text-transform:uppercase;color:var(--red);margin-bottom:3px}
+  .eppreview{margin-top:10px}
+  .epwarn{font-size:.86rem;color:#b3402f;font-style:italic;margin-top:6px;display:none}
+  .epwarn.show{display:block}
+
+  /* real artefact figures (with offline fallback) */
+  .fig{margin:12px 0;border:2px solid var(--stone-line);border-radius:10px;overflow:hidden;background:#1c0908}
+  .fig img{width:100%;height:auto;display:block}
+  .fig .imgalt{display:none;font-size:.9rem;color:var(--ink-soft);background:var(--parch);padding:11px 13px;line-height:1.4}
+  .fig .imgalt b{font-family:'Cinzel';color:var(--red-dk)}
+  .fig figcaption{font-size:.82rem;color:var(--ink-soft);background:var(--parch);padding:7px 11px;line-height:1.35;border-top:1px solid var(--stone-line)}
+  .fig figcaption b{font-family:'Cinzel';color:var(--red-dk)}
+  .fig .cr{display:block;font-size:.64rem;color:#8a7a5c;margin-top:2px}
+
+  .stems .stem{background:var(--parch);border:1px dashed var(--red);border-radius:8px;padding:7px 11px;margin:6px 0;font-style:italic;font-size:.9rem}
+  .vocab{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
+  .vocab span{background:var(--red);color:var(--parch);font-family:'Cinzel';font-size:.6rem;letter-spacing:.04em;padding:3px 9px;border-radius:14px}
+
+  .crit{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .crit li{display:flex;gap:9px;align-items:flex-start;background:var(--parch);border:1px solid var(--stone-line);border-radius:9px;padding:9px 11px;cursor:pointer}
+  .crit li.on{border-color:var(--green);background:#f0f6ee}
+  .crit .tick{flex:0 0 22px;height:22px;border:2px solid var(--stone-line);border-radius:5px;text-align:center;font-weight:700;color:#fff}
+  .crit li.on .tick{background:var(--green);border-color:var(--green)}
+  .crit .ct{font-size:.92rem}.crit .ct b{font-family:'Cinzel';font-size:.62rem;color:var(--red);display:block}
+
+  .rag{display:flex;gap:10px;margin-top:6px}
+  .rag button{flex:1;font-family:'Cinzel';font-size:.74rem;border:2px solid var(--stone-line);border-radius:10px;padding:10px;cursor:pointer;background:var(--parch)}
+  .rag button.sel{border-color:#000;box-shadow:0 0 0 2px var(--gold)}
+
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px;align-items:center;flex-wrap:wrap}
+  .btn{font-family:'Cinzel';background:var(--red);color:var(--parch);border:none;padding:12px 24px;border-radius:30px;
+       font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.35)}
+  .btn:hover{background:var(--red-dk)}
+  .btn.ghost{background:transparent;border:2px solid var(--red);color:var(--red-dk);box-shadow:none}
+  .btn.gold{background:transparent;border:2px solid var(--gold);color:var(--gold-lt);box-shadow:none}
+  .btn.gold:hover{background:rgba(201,162,39,.18)}
+  .btn.sm{padding:8px 14px;font-size:.66rem}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .saved{font-size:.74rem;color:var(--ink-soft);font-style:italic}
+  .note{font-size:.84rem;color:var(--ink-soft);font-style:italic;margin-top:8px}
+  .toolbar{max-width:760px;margin:8px auto 0;padding:0 18px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+  .modal{position:fixed;inset:0;background:rgba(20,8,6,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal.on{display:flex}
+  .modal .box{background:var(--parch);border:3px solid var(--gold);border-radius:14px;max-width:460px;padding:22px 24px}
+  .modal h3{font-family:'Cinzel';color:var(--red);font-size:1.1rem;margin-bottom:8px}
+  .modal ul{margin:6px 0 12px 18px}.modal li{font-size:.92rem;margin:3px 0}
+  .modal .mnav{display:flex;gap:10px;justify-content:flex-end}
+
+  /* ===== DOSSIER (review + print) ===== */
+  #dossier{display:none}
+  body.show-dossier .crown,body.show-dossier header,body.show-dossier .prog,body.show-dossier .stage,body.show-dossier .back,body.show-dossier .toolbar{display:none}
+  body.show-dossier #dossier{display:block}
+  .doc{max-width:760px;margin:18px auto 0;background:#fff;border-radius:8px;padding:30px 34px;color:var(--ink)}
+  .doc .dh{border-bottom:3px solid var(--gold);padding-bottom:10px;margin-bottom:6px}
+  .doc .dh .et{font-family:'Cinzel';color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:.62rem}
+  .doc .dh h2{font-family:'Cinzel';color:var(--red);font-size:1.5rem;margin:2px 0}
+  .doc .meta{font-size:.92rem;color:var(--ink-soft)}
+  .summary{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  .summary .pill{border:1px solid var(--stone-line);border-radius:8px;padding:7px 11px;font-size:.84rem;background:#faf4e4}
+  .summary .pill b{font-family:'Cinzel';font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;color:var(--red);display:block}
+  .doc h3{font-family:'Cinzel';color:var(--red-dk);font-size:.95rem;margin:14px 0 3px;border-bottom:1px solid #e0d2af;padding-bottom:2px}
+  .doc .ans{font-size:.94rem;white-space:pre-wrap;margin:2px 0}
+  .doc .ans.empty{color:#c08a8a;font-style:italic}
+  .doc .selfpill{font-size:.8rem;color:var(--green);font-style:italic}
+  .doc .cardmini{border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:4px}
+  .doc .cardmini .cn{font-family:'Cinzel';font-weight:700;color:var(--red)}
+  .doc .statline{display:flex;align-items:center;gap:8px;font-size:.86rem;margin:2px 0}
+  .doc .statline .sl{flex:0 0 120px;font-family:'Cinzel';font-size:.6rem;text-transform:uppercase;color:var(--ink-soft)}
+  .doc .statline .sb{flex:1;height:8px;background:#eaddbf;border-radius:5px;overflow:hidden}
+  .doc .statline .sb i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+  .doc .statline .sv{flex:0 0 34px;text-align:right;font-weight:700}
+  .doc .epline{font-family:'Cinzel';color:#3a2c18;background:#efe2bf;border:1px solid var(--stone-line);border-radius:8px;padding:8px 11px;margin-top:6px;text-align:center;letter-spacing:.03em;font-size:.9rem}
+  .doc .builds{margin:4px 0;font-size:.9rem}
+  .doc .builds li{margin:2px 0}
+  .handin{background:#f6ecd9;border:1px solid var(--gold);border-radius:8px;padding:10px 13px;margin-top:16px;font-size:.9rem}
+  .handin b{color:var(--red-dk);font-family:'Cinzel'}
+  .docnav{max-width:760px;margin:14px auto 0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff!important}
+    .crown,header,.prog,.stage,.back,.docnav,.toolbar,.modal{display:none!important}
+    #dossier{display:block!important}
+    .doc{max-width:none;margin:0;padding:0;box-shadow:none}
+    .doc .dh,.doc .cardmini,.statline .sb i,.handin,.summary .pill,.doc .epline{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    h3,.cardmini{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="crown"></div>
+<a class="back" href="../index.html">← Ludus</a>
+<header>
+  <div class="trial">Trial V · Interactive Dossier</div>
+  <h1>Fame, Death &amp; the Record</h1>
+  <div class="who" id="who"></div>
+</header>
+
+<div class="prog" id="prog"></div>
+<div class="toolbar">
+  <div class="readbar"><span class="rl">Reading:</span>
+    <button id="rbStd" type="button" onclick="setReading(false)">Standard</button>
+    <button id="rbPlain" type="button" onclick="setReading(true)">Plain English</button>
+  </div>
+  <button class="btn gold sm" onclick="downloadBackup()">⬇ Backup my answers</button>
+</div>
+<div class="stage"><div class="panel" id="panel"></div></div>
+
+<div class="modal" id="modal"><div class="box">
+  <h3>Before you hand in…</h3>
+  <div id="modalBody"></div>
+  <div class="mnav">
+    <button class="btn ghost" onclick="closeModal()">← Go back</button>
+    <button class="btn" onclick="closeModal();reallyOpenDossier()">Review anyway →</button>
+  </div>
+</div></div>
+
+<div id="dossier">
+  <div class="doc" id="doc"></div>
+  <div class="docnav">
+    <button class="btn ghost" onclick="closeDossier()">← Back to edit</button>
+    <button class="btn" onclick="printDossier()">🖨 Save as PDF</button>
+  </div>
+</div>
+
+<script>
+let KEY='gladDossierL5';   /* namespaced per pupil after sign-in (cloud sync) */
+const KEY_BASE=KEY;
+let S = {};
+let started=false, submitted=false;
+
+function loadState(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  const el=document.getElementById('savedMsg'); if(el) el.textContent='✓ saved'; refreshWho(); started=true; mirrorToCloud(); }
+function refreshWho(){ const w=document.getElementById('who');
+  w.textContent=(S.name||S.cls)?((S.name||'(no name)')+(S.cls?' · '+S.cls:'')):'Enter your name to begin'; }
+
+window.addEventListener('beforeunload',function(e){ if(started&&!submitted){ e.preventDefault(); e.returnValue=''; } });
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function sanitize(s){ return String(s||'').replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'') || 'pupil'; }
+function imgFail(img){ img.style.display='none'; const a=img.parentElement.querySelector('.imgalt'); if(a) a.style.display='block'; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* additive Roman numerals to match Flamma's stone (IIII not IV, VIIII not IX) */
+function toRoman(n){ n=parseInt(n); if(!n||n<1||n>200) return '';
+  const map=[[100,'C'],[50,'L'],[10,'X'],[5,'V'],[1,'I']]; let r='',x=n;
+  for(const [v,s] of map){ while(x>=v){ r+=s; x-=v; } }
+  return r; }
+
+/* reading tier */
+function setReading(plain){ S.plain=plain; save(); applyReading(); }
+function applyReading(){ document.body.classList.toggle('plain',!!S.plain);
+  const a=document.getElementById('rbStd'),b=document.getElementById('rbPlain');
+  if(a) a.classList.toggle('sel',!S.plain); if(b) b.classList.toggle('sel',!!S.plain); }
+
+function downloadBackup(){
+  const lines=Object.entries(S).map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v));
+  const blob=new Blob(["Gladiator Dossier — Lesson 5 backup\n\n"+lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=sanitize(S.name)+'_'+sanitize(S.cls)+'_GladiatorsL5_backup.txt'; a.click();
+}
+
+let step=0;
+const STEPS=[panelStart,panelRetrieval,panelFame,panelTomb,panelComprehension,panelFate,panelCard,panelExit];
+function drawProg(){ const p=document.getElementById('prog'); p.innerHTML='';
+  STEPS.forEach((_,i)=>{ const d=document.createElement('div'); d.className='seg'+(i<step?' done':'')+(i===step?' cur':''); p.appendChild(d); }); }
+function render(){ drawProg(); STEPS[step](); applyReading(); window.scrollTo({top:0,behavior:'smooth'}); }
+function nav(finish){ return `<div class="nav">
+    <button class="btn ghost" onclick="prev()" ${step===0?'disabled':''}>← Back</button>
+    <span class="saved" id="savedMsg"></span>
+    ${finish?`<button class="btn" onclick="tryFinish()">Finish &amp; review →</button>`:`<button class="btn" onclick="next()">Next →</button>`}
+  </div>`; }
+function next(){ if(step<STEPS.length-1){ step++; render(); } }
+function prev(){ if(step>0){ step--; render(); } }
+function bind(id,key){ const el=document.getElementById(id); if(!el) return;
+  if(S[key]!=null) el.value=S[key];
+  el.addEventListener('input',()=>{ S[key]=el.value; save(); }); }
+
+/* compare-with-a-model self assessment */
+function toggleModel(id){ const el=document.getElementById(id); if(el) el.classList.toggle('show'); }
+function setSelf(key,v){ S[key]=v; save();
+  document.querySelectorAll(`[data-self="${key}"] button`).forEach(b=>b.classList.toggle('sel',b.dataset.v===v)); }
+function selfBlock(key){ const opts=[['match','✓ Mine matches'],['partly','~ Partly there'],['no','✗ Not yet']];
+  return `<div class="selfrate" data-self="${key}"><span class="sr-lbl">Be honest — how does yours compare?</span>
+    <div class="srbtns">${opts.map(([v,l])=>`<button type="button" class="${S[key]===v?'sel':''}" data-v="${v}" onclick="setSelf('${key}','${v}')">${l}</button>`).join('')}</div></div>`; }
+
+/* ---------- 1: start ---------- */
+function panelStart(){
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 1 of 8 · Your details</div>
+    <div class="ptitle">After the sand — what the record remembers</div>
+    <div class="ptext">Your gladiator has fought. Now comes the strangest fact of all: a gladiator was legally <span class="lat">īnfāmis</span> — disgraced, the lowest of the low — and yet the very same man could be a <b>superstar</b>, his name scratched on walls by adoring fans, his record carved in stone forever. Today you find out how a gladiator became famous, how often they really died, and how their life was <b>recorded</b> — then you write your own fighter's record. Discuss with your team of four, but <b>everyone writes and submits their own</b>.</div>
+    <div class="row">
+      <div><label class="f">First name</label><input type="text" id="name" placeholder="e.g. Marcus"></div>
+      <div><label class="f">Surname</label><input type="text" id="surname" placeholder="e.g. Smith"></div>
+      <div><label class="f">Class</label><input type="text" id="cls" placeholder="e.g. 8B"></div>
+    </div>
+    <label class="f">Your team (of four)</label><input type="text" id="team" placeholder="team name or members">
+    <div class="evid"><div class="t">⚑ What you are aiming for today</div><div class="b">
+      <b>Toward:</b> describe how a gladiator could become famous, and what was recorded about him.<br>
+      <b>Meeting:</b> decode a real tombstone and explain <span class="lat">vīcit</span>, <span class="lat">stāns</span> and <span class="lat">missus</span> from the evidence.<br>
+      <b>Exceeding:</b> explain the <span class="lat">īnfāmis</span>-yet-adored paradox, and judge how dangerous the arena really was.</div></div>
+    <div class="note">Tip: the <b>Reading</b> switch at the top right turns the source boxes into plainer English if you need it.</div>
+    ${nav(false)}`;
+  bind('name','name'); bind('surname','surname'); bind('cls','cls'); bind('team','team'); refreshWho();
+}
+
+/* ---------- 2: retrieval starter (Do Now) ---------- */
+const RET=[
+ {q:"What was the gladiator's oath — the <span class='lat'>sacrāmentum</span> — a promise to endure?",
+  opts:["to be burned, bound, beaten and killed by the sword","to fight for ten years then go free","never to surrender on pain of death","to obey the emperor in all things"],a:0},
+ {q:"A defeated fighter recorded as <span class='lat'>missus</span> was…",
+  opts:["killed at once","spared / reprieved after losing","made a free man","sold to another school"],a:1},
+ {q:"Who controlled a bout and could pause it or signal a plea for mercy?",
+  opts:["the lanista","the emperor only","the summa rudis (referee)","the crowd alone"],a:2},
+ {q:"The <span class='lat'>rudis</span> — the wooden sword handed to a fighter — was a symbol of…",
+  opts:["a fresh recruit","freedom / honourable discharge","a draw","a defeat"],a:1},
+ {q:"At the Colosseum's opening (AD 80), Priscus and Verus both…",
+  opts:["died fighting","were freed by Titus","refused to fight","fought wild beasts"],a:1},
+];
+function setRet(i,j){ if(S.retLocked) return; S.ret=S.ret||{}; S.ret[i]=j; save();
+  document.querySelectorAll(`.retq[data-i="${i}"] .opt`).forEach(o=>{ o.classList.remove('ok','bad');
+    o.classList.toggle('sel', +o.dataset.j===j); });
+}
+function lockRet(){ document.querySelectorAll('.retq .opts').forEach(o=>o.classList.add('locked'));
+  const btn=document.getElementById('retCheckBtn'); if(btn){ btn.disabled=true; btn.textContent='🔒 Answers locked'; } }
+function checkRet(){
+  S.ret=S.ret||{}; let score=0;
+  RET.forEach((r,i)=>{ const chosen=S.ret[i];
+    document.querySelectorAll(`.retq[data-i="${i}"] .opt`).forEach(o=>{ const j=+o.dataset.j;
+      o.classList.remove('ok','bad','sel');
+      if(j===r.a) o.classList.add('ok');
+      else if(j===chosen) o.classList.add('bad');
+    });
+    if(chosen===r.a) score++;
+  });
+  S.retChecked=true; S.retScore=score; S.retLocked=true; save();
+  lockRet();
+  const sc=document.getElementById('retScore'); sc.className='retscore show';
+  sc.innerHTML=`You recalled <b>${score} / ${RET.length}</b> — your answers are now <b>locked</b>. ${score===RET.length?'Sharp — now to the record.':'Green answers are correct; note any you missed before we go on.'}`;
+}
+function panelRetrieval(){
+  S.ret=S.ret||{};
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 2 of 8 · Do Now</div>
+    <div class="ptitle">Retrieval — what we already know</div>
+    <div class="ptext">Quick recall from the last four lessons — today's record-keeping builds straight on them. Choose an answer for each, then press <b>Check</b> to mark yourself. <b>Once you press Check your answers lock</b>, so commit before you check — no looking back.</div>
+    ${RET.map((r,i)=>`<div class="retq" data-i="${i}">
+      <div class="qn">${i+1} · ${r.q}</div>
+      <div class="opts">${r.opts.map((o,j)=>`<div class="opt ${S.ret[i]===j?'sel':''}" data-j="${j}" onclick="setRet(${i},${j})">${o}</div>`).join('')}</div>
+    </div>`).join('')}
+    <div style="text-align:center;margin-top:12px"><button class="btn ghost sm" id="retCheckBtn" type="button" onclick="checkRet()">✓ Check my answers</button></div>
+    <div class="retscore" id="retScore"></div>
+    ${nav(false)}`;
+  if(S.retChecked) checkRet();
+}
+
+/* ---------- 3: fame & the paradox + Verba ---------- */
+const VERBA=[
+ ["fāma, -ae <i>(f.)</i>","fame, reputation, what people say about you"],
+ ["īnfāmis, -e <i>(adj.)</i>","of no good name → disgraced, dishonoured (<span class='lat'>in-</span> 'not' + <span class='lat'>fāma</span>)"],
+ ["suspīrium, -ī <i>(n.)</i>","a sigh → <span class='lat'>suspīrium puellārum</span> 'the sigh of the girls', a heartthrob"],
+ ["puella, -ae <i>(f.)</i>","girl (pl. <span class='lat'>puellae</span>, 'the girls')"],
+ ["vincō, vincere, vīcī, victum","I conquer → <span class='lat'>vīcit</span> 'he won' (perfect)"],
+ ["stō, stāre, stetī","I stand → <span class='lat'>stāns</span> 'standing' = a draw, neither beaten nor beating"],
+ ["mittō, mittere, mīsī, missum","I send → <span class='lat'>missus</span> 'sent away (spared)' when defeated"],
+ ["lībertās, lībertātis <i>(f.)</i>","freedom — won with the <span class='lat'>rudis</span>, the wooden sword"],
+];
+function panelFame(){
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 3 of 8 · Fame and the record</div>
+    <div class="ptitle">Famous enough to be remembered</div>
+    <div class="ptext">
+      <span class="tier-full">In Lesson 1 you weighed up whether gladiators were <b>despised or adored</b>, and found the answer was <b>both</b>: in law a gladiator was <span class="lat">īnfāmis</span> — disgraced for selling his body to fight — yet a winner could be adored like a star. This lesson asks the <i>next</i> question: how did a gladiator actually <b>become</b> famous, and how do we <b>know</b> any of it 1,900 years later? The answer is the <b>record</b> people left behind — fans' graffiti, and names carved in stone.</span>
+      <span class="tier-plain">In Lesson 1 you decided whether gladiators were <b>despised or adored</b> — the answer was <b>both</b>. In law a gladiator was <span class="lat">īnfāmis</span> (disgraced), but a winner could be adored like a star. Now the next question: how did a gladiator <b>become</b> famous, and how do we <b>know</b>? From the <b>record</b> people left — graffiti on walls, and names carved in stone.</span>
+    </div>
+    <div class="evid"><div class="t">⚑ Source — Celadus, the girls' heartthrob (real Pompeii graffiti)</div><div class="b">
+      Scratched onto a wall in Pompeii, where everyone could read it:
+      <div class="quote-lat" style="text-transform:none">SVSPĪRIVM&nbsp;PVELLĀRVM&nbsp;CELADVS&nbsp;THRAEX</div>
+      <span class="tier-full"><span class="lat">Suspīrium puellārum Celadus Thraex</span> — "Celadus the Thracian, <b>the sigh of the girls</b>." Another wall calls him <span class="lat">decus puellārum</span>, "the darling of the girls." Celadus was a real local celebrity — and only a <span class="lat">thraex</span>, a type, not a free citizen.</span>
+      <span class="tier-plain">This means "Celadus the Thracian, <b>the sigh of the girls</b>." Another wall calls him "the darling of the girls." Celadus was a real local star — even though he was only a gladiator, not a free citizen.</span></div>
+      <div class="cite">CIL IV 4342 &amp; 4345, Pompeii (graffiti about Celadus the Thraex)</div></div>
+    <figure class="fig">
+      <img loading="lazy" onerror="imgFail(this)" src="../images/celadus-graffito.jpg" alt="Pompeii graffiti naming Celadus the Thracian, the heartthrob of the girls">
+      <div class="imgalt"><b>[Image — offline]</b> Scratched graffiti from Pompeii naming <i>Celadus the Thracian</i> as <i>suspirium puellarum</i> — "the sigh of the girls." Fan-writing on a real wall: proof that gladiators were adored as celebrities even though they were legally <i>infames</i>.</div>
+      <figcaption><b>Fan-writing, scratched in plaster:</b> Pompeii graffiti naming <b>Celadus the Thraex</b> the <span class="lat">suspīrium puellārum</span>. Several walls boast about him — a genuine sports celebrity of the first century AD.<span class="cr">Pompeii graffiti, CIL IV — via Wikimedia Commons</span></figcaption>
+    </figure>
+    <div class="keyidea"><b>The idea this lesson turns on:</b> fame only reaches us if it was <b>recorded</b>. We know Celadus was adored because a fan scratched it on a wall; we will know Flamma's whole career because it was carved on his tomb. Evidence is what makes a gladiator famous to <i>us</i>. The two questions to answer: <i>how famous, and how dangerous, was it really?</i></div>
+    <div class="verba"><div class="vt">📜 Verba — your Latin for today</div>
+      <table>${VERBA.map(([w,m])=>`<tr><td class="w">${w}</td><td>${m}</td></tr>`).join('')}</table>
+      <div class="foot">You will use <span class="lat">vīcit</span>, <span class="lat">stāns</span> and <span class="lat">missus</span> in a moment to read a real fighter's tombstone.</div>
+    </div>
+    <label class="f">You met the despised-yet-adored paradox in Lesson 1. (a) <b>Recall</b> it in one sentence: how could a gladiator be <span class="lat">īnfāmis</span> yet adored? (b) Then, using the <b>Celadus graffiti</b>, say which of the two — his <b>disgrace</b> or his <b>fame</b> — the wall actually records, and how you can tell.</label>
+    <textarea id="fameWhy" placeholder="(a) A gladiator could be both because... (b) The Celadus graffiti records his ___ because it calls him..."></textarea>
+    <button class="btn ghost sm" type="button" onclick="toggleHint('hintFame')">💡 Stuck? Sentence starters</button>
+    <div class="stems hint" id="hintFame">
+      <div class="stem">“In law he was <i>infamis</i> because he had ______, but the crowd adored him for his ______.”</div>
+      <div class="stem">“The Celadus graffiti records his <b>fame</b>, because it calls him ______.”</div>
+      <div class="stem">“I can tell, because nobody would scratch ______ about a man they truly ______.”</div>
+    </div>
+    ${nav(false)}`;
+  bind('fameWhy','fameWhy');
+}
+
+/* ---------- 4: Tombstone Decoder (signature interaction) ---------- */
+/* two-stage: pick the Latin word's meaning, then type the numeral value */
+const TOMB=[
+ {id:'t1', lat:'FLAMMA',             word:'Flamma (his name)',     num:null},
+ {id:'t2', lat:'SEC',                word:'secutor (his type)',    num:null},
+ {id:'t3', lat:'VIX · ANN · XXX',    word:'lived … years',         numlat:'XXX',     num:30},
+ {id:'t4', lat:'PVGNAVIT · XXXIIII', word:'fought … times',        numlat:'XXXIIII', num:34},
+ {id:'t5', lat:'VICIT · XXI',        word:'won …',                 numlat:'XXI',     num:21},
+ {id:'t6', lat:'STANS · VIIII',      word:'drew … (stood)',        numlat:'VIIII',   num:9},
+ {id:'t7', lat:'MISSVS · IIII',      word:'was spared … times',    numlat:'IIII',    num:4},
+ {id:'t8', lat:'NAT · SYRVS',        word:'Syrian by birth',       num:null},
+];
+function tombWords(){ return TOMB.map(t=>t.word); }
+function setTombWord(id,val){ S.tw=S.tw||{}; S.tw[id]=val; save(); clearTombMark(id); }
+function setTombNum(id,val){ S.tn=S.tn||{}; S.tn[id]=val; save(); clearTombMark(id); }
+function clearTombMark(id){ const row=document.querySelector(`.tombrow[data-id="${id}"]`); if(row) row.classList.remove('ok','bad');
+  const res=document.getElementById('tombres'); if(res) res.className='tombres';
+  const tr=document.getElementById('tombTransl'); if(tr) tr.className='transl'; }
+function checkTomb(){
+  S.tw=S.tw||{}; S.tn=S.tn||{}; let right=0;
+  TOMB.forEach(t=>{ const row=document.querySelector(`.tombrow[data-id="${t.id}"]`); if(!row) return;
+    row.classList.remove('ok','bad');
+    const wordOK = S.tw[t.id]===t.word;
+    const numOK = (t.num==null) || (parseInt(S.tn[t.id])===t.num);
+    if(wordOK && numOK){ row.classList.add('ok'); right++; }
+    else if(S.tw[t.id]||S.tn[t.id]){ row.classList.add('bad'); }
+  });
+  const all=right===TOMB.length; S.tombDone=all; save();
+  const res=document.getElementById('tombres');
+  res.className='tombres show '+(all?'win':'no');
+  res.innerHTML=all
+    ? '✓ Every line decoded — word <i>and</i> number. You have just read a real gladiator\'s whole career off a 1,900-year-old stone.'
+    : `✓ ${right} / ${TOMB.length} lines fully correct (green). Fix the red ones — check both the <b>meaning</b> and the <b>number</b> — then decode again.`;
+  if(all){ const tr=document.getElementById('tombTransl'); tr.className='transl show';
+    tr.innerHTML='<b>The whole stone, in English:</b> "Flamma the <i>secutor</i> lived 30 years; he fought 34 times, won 21, drew 9, and was spared 4 times; a Syrian by birth. Delicatus, his comrade-in-arms, set this up for a man who deserved it."'; }
+}
+function panelTomb(){
+  S.tw=S.tw||{}; S.tn=S.tn||{};
+  if(!S.tombOrder){ S.tombOrder=shuffle(tombWords().map((_,i)=>i)); save(); }
+  const opts=S.tombOrder.map(i=>tombWords()[i]);
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 4 of 8 · The Tombstone Decoder</div>
+    <div class="ptitle">Read a real fighter's whole life off one stone</div>
+    <div class="ptext">This is the gravestone of <b>Flamma</b>, a <span class="lat">secutor</span>, found in Sicily. Romans carved careers in <b>abbreviations</b>, and recorded a fighter's whole record in numbers. For each line: <b>choose what the word means</b>, then <b>type the number</b> the numerals give. Press Decode to check both.</div>
+    <figure class="fig">
+      <img loading="lazy" onerror="imgFail(this)" src="../images/flamma-tombstone.jpg" alt="The carved gravestone of Flamma the secutor, CIL X 7297">
+      <div class="imgalt"><b>[Image — offline]</b> Flamma's gravestone (CIL X 7297, Sicily): a carved stone listing, in abbreviations, his name, type, age, and his fight record — fought 34, won 21, drew 9, spared 4. The very inscription you are about to decode.</div>
+      <figcaption><b>The real stone:</b> the gravestone of <b>Flamma</b> the <span class="lat">secutor</span> (CIL X 7297, Sicily). Everything you decode below is carved on it — including the abbreviations and the additive numerals.<span class="cr">Flamma tombstone, CIL X 7297 — via Wikimedia Commons</span></figcaption>
+    </figure>
+    <div class="stele">
+      <div class="sh">⚱ D · M &nbsp;— to the spirits of the dead</div>
+      <div class="carve">${TOMB.map(t=>`<span>${t.lat}</span>`).join(' &nbsp;·&nbsp; ')}<br>
+        <span style="font-size:.82rem">DELICATVS · COARMIO · MERENTI · FECIT</span></div>
+    </div>
+    <div class="numref">📐 <b>Roman numerals on this stone:</b> I = 1, V = 5, X = 10. Note the <b>older additive style</b>: <span class="lat">IIII</span> = 4 (not IV) and <span class="lat">VIIII</span> = 9 (not IX). So <span class="lat">XXI</span> = 21, <span class="lat">XXX</span> = 30, <span class="lat">XXXIIII</span> = 34.</div>
+    <div class="tombrows">
+      ${TOMB.map(t=>`<div class="tombrow" data-id="${t.id}">
+        <span class="tk">${t.lat}</span>
+        <select onchange="setTombWord('${t.id}',this.value)">
+          <option value="">— meaning —</option>
+          ${opts.map(o=>`<option value="${esc(o)}" ${S.tw[t.id]===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+        ${t.num!=null?`<span class="numin"><input type="number" min="0" max="199" placeholder="${t.numlat} = ?" value="${S.tn[t.id]!=null?esc(S.tn[t.id]):''}" oninput="setTombNum('${t.id}',this.value)"></span>`:''}
+      </div>`).join('')}
+    </div>
+    <div style="text-align:center;margin-top:12px"><button class="btn ghost sm" type="button" onclick="checkTomb()">⚱ Decode the stone</button></div>
+    <div class="tombres" id="tombres"></div>
+    <div class="transl" id="tombTransl"></div>
+    <div class="evid" style="margin-top:14px"><div class="t">⚑ The myth to bust</div><div class="b">
+      <span class="tier-full">You will read everywhere that Flamma "<b>refused his freedom four times</b>." That is a <b>misreading</b>. <span class="lat">MISSVS IIII</span> means he was <b>spared (granted <span class="lat">missiō</span>) four times after being defeated</b> — not that he turned down freedom. The myth grew because people guessed at the abbreviation. This is exactly how a tiny mistake in reading evidence becomes a "fact" everyone repeats.</span>
+      <span class="tier-plain">Many books say Flamma "<b>refused his freedom four times</b>." That is <b>wrong</b>. <span class="lat">MISSVS IIII</span> means he was <b>spared four times after losing</b> — not that he turned freedom down. The mistake comes from misreading the abbreviation. That is how a small error becomes a "fact" everyone repeats.</span></div>
+      <div class="cite">Flamma's gravestone, CIL X 7297 (Sicily) — record formula: fought / won / drew (stans) / spared (missus)</div></div>
+    <div class="talk"><b>Discuss with your team — then each record your own answer below</b>Flamma's stone records draws (<span class="lat">stāns</span>) and reprieves (<span class="lat">missus</span>) as well as wins. What does it tell you that the Romans bothered to carve <i>all</i> of these — not just his wins?</div>
+    <label class="f">Your answer (one or two sentences — use a <i>because</i>):</label>
+    <textarea id="teamTomb" placeholder="The Romans carved his draws and reprieves too, not just his wins, because..."></textarea>
+    ${nav(false)}`;
+  bind('teamTomb','teamTomb');
+}
+
+/* ---------- 5: source questions (co-located) + Latin ---------- */
+function toggleHint(id){ const el=document.getElementById(id); if(el) el.classList.toggle('show'); }
+const HINGE=[
+ {v:'spared',t:'He was spared (granted missio) four times after being defeated'},
+ {v:'refused',t:'He refused his freedom four times'},
+ {v:'won',t:'He won four of his fights'},
+];
+function chooseHinge(v){ S.hinge=v; save();
+  document.querySelectorAll('#hingeOpts .opt').forEach(o=>{ o.classList.remove('sel','ok','bad');
+    if(o.dataset.v==='spared') o.classList.add('ok');
+    else if(o.dataset.v===v) o.classList.add('bad');
+    if(o.dataset.v===v) o.classList.add('sel');
+  });
+  const r=document.getElementById('hingeRes');
+  if(v==='spared'){ r.className='hingeres show good';
+    r.innerHTML="✓ Right. <span class='lat'>MISSVS IIII</span> = 'spared four times' — he was beaten and granted <span class='lat'>missiō</span>, the loser's reprieve. Use that as you answer below."; }
+  else { r.className='hingeres show bad';
+    r.innerHTML="✗ Look again. <span class='lat'>MISSVS</span> comes from <span class='lat'>mittō</span>, 'to send (away)'. On a fight record it means he was <b>spared after losing</b> — not freed, and not a win. The 'refused freedom' version is the famous myth."; }
+}
+function panelComprehension(){
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 5 of 8 · Reading the evidence</div>
+    <div class="ptitle">Source questions</div>
+    <div class="ptext">Each source is right here on the page — read it, then answer underneath in full sentences. Aim for a <i>because</i> every time. (These are marked.) On the two key questions you can <b>compare your answer with a model</b> once you've written yours.</div>
+
+    <div class="evid"><div class="t">⚑ Source A — the fan-graffiti of Pompeii</div><div class="b">
+      <span class="tier-full">Walls in Pompeii are covered in writing about gladiators. <b>Celadus</b> the Thraex is <span class="lat">suspīrium puellārum</span>, "the sigh of the girls" (CIL IV 4342). <b>Crescens</b> the <span class="lat">retiarius</span> — the net-man — is boasted of as a heart-throb who has the girls swooning (CIL IV 4353). These are not official notices: they are ordinary fans scratching their heroes' names where everyone could see, exactly like a modern fan writing a star's name on a wall.</span>
+      <span class="tier-plain">Walls in Pompeii are covered in writing about gladiators. <b>Celadus</b> is called "the sigh of the girls." <b>Crescens</b> the net-man is boasted of as a heart-throb. These are not official records — they are <b>ordinary fans</b> scratching their heroes' names on walls, like fans today.</span></div>
+      <div class="cite">CIL IV 4342 (Celadus) &amp; 4353 (Crescens), Pompeii graffiti</div></div>
+    <label class="f">1 · Using Source A, give <b>two</b> pieces of evidence that gladiators were treated like celebrities. Why is <b>graffiti</b> especially good evidence for what ordinary people thought?</label><textarea id="q1"></textarea>
+
+    <div class="evid"><div class="t">⚑ Source B — Flamma's record, decoded</div><div class="b">
+      <span class="tier-full">You decoded it in Step 4. Flamma the <span class="lat">secutor</span> <b>fought 34 times, won 21, drew 9 (<span class="lat">stāns</span>), and was spared 4 times (<span class="lat">missus</span>)</b>, dying at 30. Notice: of 34 fights he <b>lost</b> several (the 4 reprieves were losses he survived) — and yet he kept fighting and died of his years, not in the arena. His comrade <b>Delicatus</b> paid for the stone "for a man who deserved it."</span>
+      <span class="tier-plain">You decoded it in Step 4. Flamma <b>fought 34 times, won 21, drew 9, and was spared 4 times</b>, and died aged 30. He <b>lost</b> several fights (the 4 reprieves) but survived them — and died of old age, not in the arena. His friend Delicatus paid for the stone.</span></div>
+      <div class="cite">Flamma, CIL X 7297 (Sicily)</div></div>
+    <div class="hingebox"><div class="ht">✋ Quick check — before you write</div>
+      What does <span class="lat">MISSVS IIII</span> on Flamma's stone actually mean?
+      <div class="opts" id="hingeOpts">
+        ${HINGE.map(h=>`<div class="opt ${S.hinge===h.v?'sel':''}" data-v="${h.v}" onclick="chooseHinge('${h.v}')">${h.t}</div>`).join('')}
+      </div>
+      <div class="hingeres" id="hingeRes"></div>
+    </div>
+    <label class="f">2 · Flamma fought 34 times and died aged 30, not in the arena. What does his record suggest about how <b>likely</b> a trained gladiator was to be killed in any single fight? Explain using the numbers.</label><textarea id="q2"></textarea>
+    <button class="btn ghost sm" type="button" onclick="toggleHint('hintQ2')">💡 Stuck? Sentence starters</button>
+    <div class="stems hint" id="hintQ2">
+      <div class="stem">“He fought ______ times but only ______, which suggests that…”</div>
+      <div class="stem">“If gladiators usually died in their first fight, then Flamma could not have…”</div>
+      <div class="stem">“So a single bout was dangerous but ______, because…”</div>
+    </div>
+    <button class="btn ghost sm" type="button" onclick="toggleModel('mQ2')">📋 Compare with a model answer</button>
+    <div class="modelans" id="mQ2"><div class="ml">Model answer — check yours against this</div>
+      <b>Not very likely.</b> Flamma <b>fought 34 times</b> and died at <b>30 of his years, not in the arena</b>. If a single bout usually ended in death, he could never have survived 34 of them — and he was even <b>spared 4 times after losing</b>. So while each fight was dangerous, death in any one bout was the <b>exception, not the rule</b>, for a trained, valuable fighter.
+      ${selfBlock('q2self')}</div>
+
+    <div class="evid"><div class="t">⚑ Source C — Latin in the record</div><div class="b">
+      Three verbs do all the work on a fight-record. <span class="lat">VICIT</span> (from <span class="lat">vincō</span>) = "he won"; <span class="lat">STANS</span> (from <span class="lat">stō</span>, "I stand") = "standing", a draw in which neither man fell; <span class="lat">MISSVS</span> (from <span class="lat">mittō</span>, "I send") = "sent away", spared after losing:
+      <div class="quote-lat">VĪCIT&nbsp;&nbsp;·&nbsp;&nbsp;STĀNS&nbsp;&nbsp;·&nbsp;&nbsp;MISSVS</div>
+      Together they record a win, a draw and a survived defeat — the three ways a fight could end without death.</div>
+      <div class="cite">Vocabulary of the arena record (standard epigraphic usage)</div></div>
+    <label class="f">3 · <b>Latin:</b> (a) Translate <span class="lat">vīcit</span> and <span class="lat">missus</span>. &nbsp;(b) <span class="lat">vincit</span> means "he wins" but <span class="lat">vīcit</span> means "he won". Explain the difference in <b>time</b> the long vowel signals — and why a tombstone uses <span class="lat">vīcit</span>, not <span class="lat">vincit</span>.</label><textarea id="qLat" placeholder="(a) vicit means... missus means... (b) The difference is..."></textarea>
+
+    <div class="evid"><div class="t">⚑ Source D — women in the arena: Amazon and Achillia</div><div class="b">
+      <span class="tier-full">A marble relief from Halicarnassus (now in the <b>British Museum</b>) shows two <b>female</b> gladiators — <span class="lat">gladiātrīcēs</span> — named <b>Amazon</b> and <b>Achillia</b>, armed with shields and swords like any male fighter. The inscription records that they were dismissed <span class="lat">stantes missae</span> — "released standing", i.e. an honourable <b>draw</b> with both spared. It is the only known sculpture of named women gladiators. Women fighting was always rare and controversial, and the emperor <b>Septimius Severus banned it around AD 200</b>.</span>
+      <span class="tier-plain">A marble carving from Halicarnassus (now in the <b>British Museum</b>) shows two <b>women</b> gladiators, named <b>Amazon</b> and <b>Achillia</b>, armed just like male fighters. The inscription says they were "released standing" — a <b>draw</b>, both spared. It is the only known carving of named women gladiators. Women fighting was rare, and the emperor Severus <b>banned it around AD 200</b>.</span></div>
+      <div class="cite">Amazon &amp; Achillia relief, Halicarnassus, 1st–2nd c. AD, British Museum 1847,0424.19; ban: Cassius Dio</div></div>
+    <figure class="fig">
+      <img loading="lazy" onerror="imgFail(this)" src="../images/amazon-achillia.jpg" alt="Marble relief of two female gladiators named Amazon and Achillia, British Museum">
+      <div class="imgalt"><b>[Image — offline]</b> Marble relief from Halicarnassus (British Museum): two <i>female</i> gladiators, named <i>Amazon</i> and <i>Achillia</i>, armed with shields and curved swords. The inscription records they were released "standing" — a draw, both spared.</div>
+      <figcaption><b>Named women gladiators:</b> the <b>Amazon and Achillia</b> relief (Halicarnassus, 1st–2nd c. AD). They fought fully armed and were dismissed <span class="lat">stantes missae</span> — released standing, a draw. The only sculpted record of named <span class="lat">gladiātrīcēs</span>.<span class="cr">British Museum 1847,0424.19 — via Wikimedia Commons</span></figcaption>
+    </figure>
+    <label class="f">4 · What does the Amazon and Achillia relief tell us that we could <b>not</b> learn from the male tombstones alone? Refer to the source.</label><textarea id="q3"></textarea>
+
+    <div class="evid"><div class="t">⚑ Source E — how often did they really die?</div><div class="b">
+      <span class="tier-full">Films suggest every loser died. The evidence says otherwise <i>for trained gladiators</i>. A dead fighter was an <b>expensive loss</b>: the <span class="lat">ēditor</span> had to compensate the <span class="lat">lanista</span> for a killed man, often many times the cost of one who was only wounded. So sparing a brave loser made <b>financial</b> sense. Modern scholars estimate that in the imperial period a trained gladiator died in only <b>roughly one in five to one in nine bouts</b> — real danger, but very far from certain death. (The truly lethal part of the day was the <b>midday execution</b> of the condemned — Seneca's "plain murder" from last lesson — not the skilled duels.)</span>
+      <span class="tier-plain">Films suggest every loser died. For <b>trained gladiators</b>, that is not true. A dead fighter cost a lot of money: the sponsor had to pay the owner for a killed man. So sparing a brave loser <b>saved money</b>. Scholars think a trained gladiator died in only about <b>1 in 5 to 1 in 9 fights</b> — real danger, but not certain death. The truly deadly part of the day was the <b>midday executions</b> of criminals, not the skilled duels.</span></div>
+      <div class="cite">Death-rate estimates: modern scholarship (e.g. Hopkins, Kyle) from epitaph records; cost logic from the lanista–editor relationship</div></div>
+    <label class="f">Stretch (Year 9): "Gladiators almost always fought to the death." Using Flamma's record <b>and</b> the cost argument, explain why this popular claim is misleading — and say which part of the games it might actually be true of.</label><textarea id="q5stretch" placeholder="The claim is misleading because... It might be true of..."></textarea>
+    ${nav(false)}`;
+  bind('q1','q1'); bind('q2','q2'); bind('qLat','qLat'); bind('q3','q3'); bind('q5stretch','q5stretch');
+  if(S.hinge) chooseHinge(S.hinge);
+  if(S.q2self) setSelf('q2self',S.q2self);
+}
+
+/* ---------- 6: Fate Estimator (enquiry) ---------- */
+const FATE=[
+ {id:'flamma', who:'Flamma — a star secutor, in any one of his bouts',
+  ans:'live', real:'Usually survived.', detail:'He fought 34 times and died at 30 of his years, not in the arena. A valuable star was very often spared even in defeat (he was spared 4 times).'},
+ {id:'priscus', who:'Priscus & Verus at the Colosseum opening (AD 80)',
+  ans:'live', real:'Both survived — and were freed.', detail:'Titus gave both the rudis; they left equal and free. The single best-recorded bout ends not in death but in shared honour.'},
+ {id:'ordinary', who:'An ordinary trained gladiator, one bout',
+  ans:'live', real:'Most likely survived.', detail:'Scholars estimate death in only about 1 in 5–9 bouts in the imperial period. Real danger — but most fights did NOT end in death.'},
+ {id:'kalendio', who:'Kalendio, the net-man who lost his bout',
+  ans:'die', real:'Died — this time.', detail:'The Ø beside his name on the Astyanax mosaic shows missio was refused here. Death was real; it was just not the default.'},
+ {id:'noon', who:'A condemned criminal at the midday executions',
+  ans:'certain', real:'Certain death.', detail:'These were executions, not duels: no skill, no armour, no referee. Seneca\'s "plain murder". THIS is the lethal part of the day — not the skilled gladiators.'},
+];
+const FATE_OPTS=[["live","Most likely to LIVE"],["5050","Roughly 50–50"],["die","Likely to DIE"],["certain","Certain death"]];
+function setFate(id,v){ S.fate=S.fate||{}; S.fate[id]=v; save(); }
+function revealFate(){
+  S.fateRevealed=true; save();
+  FATE.forEach(f=>{ const box=document.getElementById('fr_'+f.id); if(box) box.classList.add('show'); });
+  const r=document.getElementById('fateRes'); r.className='checkres good';
+  r.innerHTML="Revealed. Notice the pattern: <b>trained gladiators usually survived</b> a given bout — they were skilled, refereed and expensive to lose. The part of the day with <b>certain death</b> was the <b>midday execution of the condemned</b>, not the duels. The myth 'gladiators always died' confuses the two.";
+}
+function panelFate(){
+  S.fate=S.fate||{};
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 6 of 8 · The big question</div>
+    <div class="ptitle">How dangerous was it, really?</div>
+    <div class="keyidea"><b>How to think about this.</b> "The games were a bloodbath" is half true. The arena saw plenty of death — but <b>not evenly</b>. Your job is to estimate the fate of five real people or cases, then check against the evidence. The pattern you uncover is the whole lesson's answer.</div>
+    <div class="ptext">For each case, choose how likely death was. Then press <b>Reveal</b> to see what the evidence says.</div>
+    <div class="faterows">
+      ${FATE.map(f=>`<div class="faterow">
+        <div class="fw">${f.who}</div>
+        <select onchange="setFate('${f.id}',this.value)">
+          <option value="">— your estimate —</option>
+          ${FATE_OPTS.map(([v,l])=>`<option value="${v}" ${S.fate[f.id]===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+        <div class="real" id="fr_${f.id}"><span class="verdict">Evidence:</span> <b>${f.real}</b> ${f.detail}</div>
+      </div>`).join('')}
+    </div>
+    <div style="text-align:center;margin-top:12px"><button class="btn ghost sm" type="button" onclick="revealFate()">✦ Reveal the evidence</button></div>
+    <div class="checkres" id="fateRes"></div>
+    <div class="talk"><b>Discuss with your team — then each record your own answer below</b>Why did it make <i>financial</i> sense for the people running the games to keep their trained fighters alive — even in defeat? What does that do to the "bloodbath" image?</div>
+    <label class="f">Your answer (one or two sentences — use a <i>because</i>):</label>
+    <textarea id="teamFate" placeholder="Keeping trained fighters alive made financial sense because... This means the 'bloodbath' image..."></textarea>
+    <div class="vocab"><span>fama</span><span>infamis</span><span>missus</span><span>vicit</span><span>stans</span><span>rudis</span><span>libertas</span></div>
+    <div class="stems">
+      <div class="stem">“The most dangerous part of the games was actually the ______, because…”</div>
+      <div class="stem">“Trained gladiators usually survived because they were ______ and ______.”</div>
+      <div class="stem">“So the claim 'gladiators always died' is wrong because it confuses ______ with ______.”</div>
+    </div>
+    <label class="f">Your judgement: how dangerous was being a <b>trained gladiator</b>, really? Use Flamma's record and at least <b>two</b> of the cases above. Then say which part of the games <i>was</i> genuinely lethal.</label>
+    <textarea id="enquiry" style="min-height:120px"></textarea>
+    <button class="btn ghost sm" type="button" onclick="toggleModel('mEnq')">📋 Compare with a model answer</button>
+    <div class="modelans" id="mEnq"><div class="ml">Model answer — check yours against this</div>
+      For a <b>trained gladiator</b> the arena was dangerous but <b>survivable</b>. Flamma fought 34 times and died of age; Priscus and Verus were both freed; scholars estimate death in only about 1 in 5–9 bouts. Skilled, armed, refereed and <b>expensive to replace</b>, such fighters were often spared in defeat. The genuinely lethal part of the day was the <b>midday execution</b> of the condemned — defenceless, unskilled and unrefereed. So "the games were a bloodbath" is true of the executions, but misleading about the skilled duels.
+      ${selfBlock('enqself')}</div>
+    <label class="f">Challenge (stretch): a gladiator was <span class="lat">īnfāmis</span> yet could win <span class="lat">fāma</span>, money and even <span class="lat">lībertās</span>. If you had been an enslaved prisoner, would the rewards have made the risk worth taking? Give a reasoned view.</label>
+    <textarea id="challenge"></textarea>
+    ${nav(false)}`;
+  bind('enquiry','enquiry'); bind('challenge','challenge'); bind('teamFate','teamFate');
+  if(S.fateRevealed) revealFate();
+  if(S.enqself) setSelf('enqself',S.enqself);
+}
+
+/* ---------- 7: build a gladiator card (canonical six stats) + epitaph builder ---------- */
+const STATS=[["strength","Strength"],["skill","Skill"],["speed","Speed"],["armour","Armour"],["crowd","Crowd Favour"],["fights","Fights Won"]];
+const FOCUS=["fights","crowd"]; // this lesson advances Fights Won + Crowd Favour
+const CARDTYPES=["","Murmillo","Thraex","Retiarius","Secutor","Hoplomachus","Provocator","Eques","Dimachaerus"];
+const TYPEABBR={Murmillo:'MVR',Thraex:'THR',Retiarius:'RET',Secutor:'SEC',Hoplomachus:'HOP',Provocator:'PRO',Eques:'EQ',Dimachaerus:'DIM'};
+// Mr Beasley's canonical deck values: [Strength,Skill,Speed,Armour,Crowd Favour,Fights Won]
+const REF={Murmillo:[85,70,45,80,65,60],Thraex:[60,85,70,60,80,70],Retiarius:[50,80,90,20,85,65],
+ Secutor:[80,72,55,78,60,75],Hoplomachus:[65,82,60,62,55,58],Provocator:[78,68,50,85,50,55],
+ Eques:[62,75,85,55,70,52],Dimachaerus:[58,92,80,30,75,48]};
+function updateBar(el){ const k=el.id.replace('st_',''); const bar=document.getElementById('bar_'+k); if(!bar) return;
+  bar.style.width=Math.max(0,Math.min(100,+el.value||0))+'%'; }
+function band(v){ var hi=Math.min(100,Math.round(v/5)*5); var lo=Math.max(0,hi-15); return lo+'–'+hi; }
+function showRef(){ const t=S.cardType, box=document.getElementById('refStats'); if(!box) return;
+  if(t&&REF[t]){ box.className='refstats show';
+    box.innerHTML='<b>Suggested band for a '+t+' — pick a value inside each</b>'+
+      STATS.map(([k,l],i)=>l+' '+band(REF[t][i])).join(' · ')+'. Today focus on <b>Fights Won</b> and <b>Crowd Favour</b>: set them from your fighter\'s record and fame, then justify them.';
+  } else box.className='refstats'; }
+function buildRecord(){
+  const f=parseInt(S.epFought)||0, w=parseInt(S.epWon)||0, d=parseInt(S.epDrew)||0, m=parseInt(S.epSpared)||0;
+  // record line text
+  if(S.epFought||S.epWon||S.epDrew||S.epSpared){
+    S.cardRecord=`fought ${S.epFought||0}, won ${S.epWon||0}, drew ${S.epDrew||0}, spared ${S.epSpared||0}`;
+  } else S.cardRecord='';
+  save();
+  // live stele preview
+  const prev=document.getElementById('epPreview');
+  if(prev){ const nm=(S.cardName||'YOUR FIGHTER').toUpperCase(); const ab=TYPEABBR[S.cardType]||'???';
+    prev.innerHTML=`<div class="stele"><div class="sh">⚱ in the style of Flamma's stone</div>
+      <div class="carve" style="font-size:.95rem">${esc(nm)} · ${ab} · VIXIT ANN ${toRoman(S.epAge)||'…'}<br>
+      PVGNAVIT ${toRoman(f)||'…'} · VICIT ${toRoman(w)||'…'} · STANS ${toRoman(d)||'…'} · MISSVS ${toRoman(m)||'…'}</div></div>`; }
+  // consistency nudge
+  const warn=document.getElementById('epWarn');
+  if(warn){ if(f>0 && (w+d+m)>f){ warn.className='epwarn show';
+      warn.textContent='⚠ Your wins + draws + reprieves ('+(w+d+m)+') add up to more than your total fights ('+f+'). On a real record they should fit inside the total — every win, draw or reprieve was one of his fights.'; }
+    else warn.className='epwarn'; }
+}
+function panelCard(){
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 7 of 8 · Advance your fighter card</div>
+    <div class="ptitle">Set Fights Won, Crowd Favour &amp; carve the record</div>
+    <div class="ptext">Now that you know how fame and the record worked, advance your team's card. It uses the same six stats as every other card so the decks can be played together. <b>This lesson you set two stats: FIGHTS WON and CROWD FAVOUR</b> — and you carve your fighter's <b>record</b>, Flamma-style.</div>
+    <div class="evid"><div class="t">⚑ How to score Fights Won &amp; Crowd Favour</div><div class="b">
+      <b>Fights Won</b> = the fighter's record — like Flamma's 21 wins from 34. A grizzled veteran scores high; a promising newcomer scores lower. Make it believable: nobody wins every fight (even Flamma drew 9 and was spared 4). <b>Crowd Favour</b> = how much the spectators loved this fighter. Daring, exposed types (the <span class="lat">retiarius</span>) and proven showmen win the crowd — and crowd favour could earn <span class="lat">missiō</span> when a fight went wrong. Make the numbers <i>tell the story</i>.</div></div>
+    <div class="row">
+      <div><label class="f">Which type?</label><select id="cardType">${CARDTYPES.map(t=>`<option value="${t}">${t||'— choose —'}</option>`).join('')}</select></div>
+      <div><label class="f">Your fighter's Roman name</label><input type="text" id="cardName" placeholder="e.g. Verus, Flamma, Celadus"></div>
+    </div>
+    <div class="refstats" id="refStats"></div>
+    <label class="f">Set the six stats (0–100) — today's focus stats are highlighted</label>
+    <div class="cardrows">${STATS.map(([k,l])=>`<div class="sr${FOCUS.includes(k)?' focus':''}"><label>${l}${FOCUS.includes(k)?' ★':''}</label><input type="number" min="0" max="100" id="st_${k}"><span class="bar"><i id="bar_${k}"></i></span></div>`).join('')}</div>
+
+    <label class="f">Carve your fighter's record (your Latin epitaph) — fill the formula and watch it appear in stone</label>
+    <div class="epgrid">
+      <div class="epf"><label>VIXIT ANN (age)</label><input type="number" min="0" max="99" id="epAge" placeholder="e.g. 27"></div>
+      <div class="epf"><label>PVGNAVIT (fought)</label><input type="number" min="0" max="99" id="epFought" placeholder="e.g. 28"></div>
+      <div class="epf"><label>VICIT (won)</label><input type="number" min="0" max="99" id="epWon" placeholder="e.g. 17"></div>
+      <div class="epf"><label>STANS (drew)</label><input type="number" min="0" max="99" id="epDrew" placeholder="e.g. 6"></div>
+      <div class="epf"><label>MISSVS (spared)</label><input type="number" min="0" max="99" id="epSpared" placeholder="e.g. 5"></div>
+    </div>
+    <div class="eppreview" id="epPreview"></div>
+    <div class="epwarn" id="epWarn"></div>
+
+    <label class="f">The key bit: justify your <b>FIGHTS WON</b> score — what does this fighter's record say about them?</label>
+    <textarea id="cardFights" placeholder="My fighter scores ___ on Fights Won because their record shows..."></textarea>
+    <label class="f">And justify your <b>CROWD FAVOUR</b> score — why did the crowd love (or not love) this fighter?</label>
+    <textarea id="cardCrowd" placeholder="It scores high/low on Crowd Favour because the crowd..."></textarea>
+    ${nav(false)}`;
+  bind('cardName','cardName'); bind('cardFights','cardFights'); bind('cardCrowd','cardCrowd');
+  const sel=document.getElementById('cardType'); sel.value=S.cardType||''; sel.addEventListener('change',()=>{S.cardType=sel.value;save();showRef();buildRecord();});
+  STATS.forEach(([k])=>{ const el=document.getElementById('st_'+k); if(S['st_'+k]!=null) el.value=S['st_'+k];
+    updateBar(el); el.addEventListener('input',()=>{ S['st_'+k]=el.value; save(); updateBar(el); }); });
+  ['epAge','epFought','epWon','epDrew','epSpared'].forEach(id=>{ const el=document.getElementById(id);
+    if(S[id]!=null) el.value=S[id];
+    el.addEventListener('input',()=>{ S[id]=el.value; save(); buildRecord(); }); });
+  // live update card name into the preview too
+  document.getElementById('cardName').addEventListener('input',buildRecord);
+  showRef(); buildRecord();
+}
+
+/* ---------- 8: self-assessment + exit ---------- */
+const CRIT=[
+ {k:"c1",b:"Toward",t:"I can describe how a gladiator could become famous, and what was recorded about him."},
+ {k:"c2",b:"Meeting",t:"I can decode a real tombstone and explain vīcit, stāns and missus from the evidence."},
+ {k:"c3",b:"Exceeding",t:"I can explain the īnfāmis-yet-adored paradox and judge how dangerous the arena really was."},
+];
+function panelExit(){
+  document.getElementById('panel').innerHTML=`
+    <div class="pstep">Step 8 of 8 · Self-assessment & exit</div>
+    <div class="ptitle">Before you leave the record office</div>
+    <label class="f">Tick what you can now do (be honest)</label>
+    <ul class="crit" id="crit">${CRIT.map(c=>`<li class="${S[c.k]?'on':''}" data-k="${c.k}"><span class="tick">✓</span><span class="ct"><b>${c.b}</b>${c.t}</span></li>`).join('')}</ul>
+    <label class="f">1 · On a fight record, what does <span class="lat">MISSVS</span> mean?</label>
+    <div class="opts" id="misOpts">
+      <div class="opt ${S.mis=='spared'?'sel':''}" data-v="spared"><b>Spared after losing</b>Granted <i>missio</i>, the loser's reprieve — sent away alive</div>
+      <div class="opt ${S.mis=='freed'?'sel':''}" data-v="freed"><b>Refused his freedom</b>Turned down the <i>rudis</i> to keep fighting</div>
+      <div class="opt ${S.mis=='killed'?'sel':''}" data-v="killed"><b>Killed in the arena</b>Died of his wounds after the bout</div>
+    </div>
+    <label class="f">2 · <span class="lat">Verba</span> — give one Latin word from today and its meaning</label><input type="text" id="word" placeholder="e.g. infamis = disgraced">
+    <label class="f">3 · In one sentence: explain the paradox of a gladiator being both <span class="lat">īnfāmis</span> and famous.</label><textarea id="verdict" placeholder="A gladiator was infamis because... but famous because..."></textarea>
+    <label class="f">4 · How confident do you feel? (RAG)</label>
+    <div class="rag" id="rag">
+      <button class="${S.rag=='Green'?'sel':''}" data-v="Green">🟢 Green</button>
+      <button class="${S.rag=='Amber'?'sel':''}" data-v="Amber">🟠 Amber</button>
+      <button class="${S.rag=='Red'?'sel':''}" data-v="Red">🔴 Red</button>
+    </div>
+    <div class="note">When ready, press Finish to turn your dossier into a PDF for Teams.</div>
+    ${nav(true)}`;
+  bind('word','word'); bind('verdict','verdict');
+  document.querySelectorAll('#crit li').forEach(li=>li.onclick=()=>{ const k=li.dataset.k; S[k]=!S[k]; save(); li.classList.toggle('on',S[k]); });
+  document.querySelectorAll('#misOpts .opt').forEach(o=>o.onclick=()=>{ S.mis=o.dataset.v; save();
+    document.querySelectorAll('#misOpts .opt').forEach(x=>x.classList.remove('sel')); o.classList.add('sel'); });
+  document.querySelectorAll('#rag button').forEach(b=>b.onclick=()=>{ S.rag=b.dataset.v; save();
+    document.querySelectorAll('#rag button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); });
+}
+
+/* ---------- completeness check ---------- */
+const REQUIRED=[
+ ["name","Your name"],["cls","Your class"],
+ ["retChecked","Check your retrieval starter (Step 2)"],
+ ["fameWhy","Why a gladiator could be disgraced and famous (Step 3)"],
+ ["teamTomb","Record your answer on why Romans carved the whole record (Step 4)"],
+ ["hinge","The quick check on MISSVS — Source B (Step 5)"],
+ ["q1","Source question 1 — gladiators as celebrities"],
+ ["q2","Source question 2 — how likely death really was"],
+ ["qLat","The Latin question — vīcit / missus (Step 5)"],
+ ["q3","Source question — Amazon &amp; Achillia"],
+ ["teamFate","Record your answer on why sparing fighters made sense (Step 6)"],
+ ["enquiry","Your danger judgement (Step 6)"],
+ ["cardType","Pick a type for your card (Step 7)"],["cardName","Name your fighter card (Step 7)"],
+ ["epFought","Carve your fighter's number of fights (Step 7)"],["epWon","Carve your fighter's wins (Step 7)"],
+ ["cardFights","Justify your Fights Won score (Step 7)"],["cardCrowd","Justify your Crowd Favour score (Step 7)"],
+ ["word","A Latin word (exit ticket)"],["rag","Your RAG confidence"],
+];
+const TOTAL=REQUIRED.length+1; // +1 for fully decoding the tombstone
+function missingList(){
+  const m=REQUIRED.filter(([k])=> S[k]==null || String(S[k]).trim()==='' );
+  if(!S.tombDone) m.push(["__tomb","Fully decode Flamma's tombstone — words and numbers (Step 4)"]);
+  return m;
+}
+function tryFinish(){
+  const miss=missingList();
+  if(miss.length===0){ reallyOpenDossier(); return; }
+  document.getElementById('modalBody').innerHTML=
+    `<p style="font-size:.94rem;margin-bottom:6px">You haven't finished these yet:</p><ul>${miss.map(m=>`<li>${m[1]}</li>`).join('')}</ul>`;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+
+/* ---------- dossier ---------- */
+function A(v){ return (v&&String(v).trim())?`<div class="ans">${esc(v)}</div>`:`<div class="ans empty">— not answered —</div>`; }
+const SELFLABEL={match:'self-assessed: matches the model',partly:'self-assessed: partly there',no:'self-assessed: not yet'};
+function selfTag(key){ return S[key]?`<div class="selfpill">★ ${SELFLABEL[S[key]]}</div>`:''; }
+function reallyOpenDossier(){
+  const statRows=STATS.map(([k,l])=>{ const has=S['st_'+k]!=null&&S['st_'+k]!==''; const v=Math.max(0,Math.min(100,+S['st_'+k]||0));
+    return `<div class="statline"><span class="sl">${l}${FOCUS.includes(k)?' ★':''}</span><span class="sb"><i style="width:${v}%"></i></span><span class="sv">${has?v:'–'}</span></div>`; }).join('');
+  const selfA=CRIT.filter(c=>S[c.k]).map(c=>c.b).join(', ')||'none ticked';
+  const fateRows=FATE.map(f=>{ const est=(S.fate&&S.fate[f.id])||''; const lbl=(FATE_OPTS.find(o=>o[0]===est)||[])[1]||'—';
+    return `<li><b>${esc(f.who)}:</b> my estimate — ${esc(lbl)}; evidence — ${esc(f.real)}</li>`; }).join('');
+  const nm=(S.cardName||'YOUR FIGHTER').toUpperCase(); const ab=TYPEABBR[S.cardType]||'???';
+  const epline=`${esc(nm)} · ${ab} · VIXIT ANN ${toRoman(S.epAge)||'…'} · PVGNAVIT ${toRoman(S.epFought)||'…'} · VICIT ${toRoman(S.epWon)||'…'} · STANS ${toRoman(S.epDrew)||'…'} · MISSVS ${toRoman(S.epSpared)||'…'}`;
+  document.getElementById('doc').innerHTML=`
+    <div class="dh"><div class="et">Roman Gladiators · Lesson 5 Dossier</div>
+      <h2>Fame, Death &amp; the Record</h2>
+      <div class="meta"><b>${esc((S.name||'')+' '+(S.surname||''))}</b> &nbsp;·&nbsp; Class ${esc(S.cls||'—')} &nbsp;·&nbsp; Team ${esc(S.team||'—')}</div></div>
+    <div class="summary">
+      <div class="pill"><b>Confidence</b>${esc(S.rag||'—')}</div>
+      <div class="pill"><b>Self-assessment</b>${esc(selfA)}</div>
+      <div class="pill"><b>Retrieval</b>${(S.retScore!=null)?S.retScore+' / '+RET.length:'—'}</div>
+      <div class="pill"><b>Tombstone</b>${S.tombDone?'fully decoded':'not decoded'}</div>
+      <div class="pill"><b>Completed</b>${TOTAL-missingList().length} / ${TOTAL} core tasks</div>
+    </div>
+    <h3>The paradox recalled, and what the graffiti record</h3>${A(S.fameWhy)}
+    <h3>Flamma's tombstone — decoded</h3>
+    <div class="ans">${S.tombDone?'✓ Flamma the <b>secutor</b>: fought 34, won 21, drew 9 (stāns), spared 4 (missus); Syrian; died aged 30.':'<span class="empty">— not fully decoded —</span>'}</div>
+    <div class="ans"><b>Why the Romans carved the whole record:</b></div>${A(S.teamTomb)}
+    <h3>Source questions</h3>
+    <div class="ans"><b>1 · Gladiators as celebrities (and why graffiti is good evidence):</b></div>${A(S.q1)}
+    <div class="ans"><b>2 · How likely death really was (from Flamma's numbers):</b></div>${A(S.q2)}${selfTag('q2self')}
+    <div class="ans"><b>3 · Latin — vīcit / missus:</b></div>${A(S.qLat)}
+    <div class="ans"><b>4 · What Amazon &amp; Achillia add:</b></div>${A(S.q3)}
+    ${S.q5stretch&&S.q5stretch.trim()?`<div class="ans"><b>Stretch · Why "always fought to the death" is misleading:</b></div>${A(S.q5stretch)}`:''}
+    <h3>How dangerous was it? — my estimates vs the evidence</h3>
+    <ul class="builds">${fateRows}</ul>
+    <h3>Why sparing fighters made financial sense</h3>${A(S.teamFate)}
+    <h3>My danger judgement</h3>${A(S.enquiry)}${selfTag('enqself')}
+    ${S.challenge&&S.challenge.trim()?`<div class="ans"><b>Challenge (was the risk worth it?):</b></div>${A(S.challenge)}`:''}
+    <h3>My fighter card</h3>
+    <div class="cardmini"><div class="cn">${esc(S.cardName||'(unnamed)')} ${S.cardType?'· '+esc(S.cardType):''}</div>${statRows}
+      <div class="epline">${epline}</div>
+      <div class="ans" style="margin-top:6px"><b>Record:</b> ${esc(S.cardRecord||'—')}</div>
+      <div class="ans"><b>Fights Won — why:</b></div>${A(S.cardFights)}
+      <div class="ans"><b>Crowd Favour — why:</b></div>${A(S.cardCrowd)}</div>
+    <h3>Exit ticket</h3>
+    <div class="ans"><b>Latin word:</b> ${esc(S.word||'—')}</div>
+    <div class="ans"><b>The infamis-yet-famous paradox:</b></div>${A(S.verdict)}
+    <div class="handin"><b>How to hand in:</b> press “Save as PDF”, choose <b>Save as PDF</b> as the printer, then upload the file to the Lesson 5 assignment in <b>Teams</b>.</div>`;
+  submitted=true;
+  document.body.classList.add('show-dossier'); window.scrollTo({top:0});
+}
+function printDossier(){
+  document.title=sanitize(S.surname||S.name)+'_'+sanitize(S.cls)+'_Gladiators_L5';
+  window.print();
+}
+function closeDossier(){ document.body.classList.remove('show-dossier'); submitted=false; }
+
+
+/* ====================================================================
+   CLOUD SYNC LAYER — Gladiator Dossier.  Class code + candidate number,
+   no password.  Mirrors each pupil's dossier to the class store
+   (Cloudflare Worker + KV) so it follows them to any device and the
+   Gladiators Teacher Tracker can see tasks done, retrieval score and
+   who has handed in.  Same store as the Vestigia / Y10 / Codex tools.
+   ==================================================================== */
+const CLOUD={ endpoint:"https://vestigia-store.mrbeasley930.workers.dev", book:"glad-l5" };
+const LESSON={ id:"L5", title:"Lesson 5 · Gladiator Dossier" };
+let IDENTITY=null;
+
+function userKey(){ return IDENTITY ? (IDENTITY.cls+"::"+IDENTITY.cand) : "anon"; }
+function fullKey(){ return CLOUD.book+"::"+userKey(); }
+const CloudStore={
+  async pull(){ if(!CLOUD.endpoint) return null;
+    try{ const r=await fetch(CLOUD.endpoint+"?key="+encodeURIComponent(fullKey())); if(!r.ok) return null;
+      const j=await r.json(); return j&&j.data?j.data:null; }catch(e){ return null; } },
+  async push(b){ if(!CLOUD.endpoint||!IDENTITY) return false;
+    try{ const r=await fetch(CLOUD.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({key:fullKey(),cls:IDENTITY.cls,cand:IDENTITY.cand,book:CLOUD.book,
+                           data:b,savedAt:new Date().toISOString()})}); return r.ok; }catch(e){ return false; } }
+};
+
+function gladSummary(){
+  let total=null, completed=null;
+  try{ total=TOTAL; completed=TOTAL-missingList().length; }catch(e){}
+  let retTot=null; try{ retTot=RET.length; }catch(e){}
+  let curStep=0; try{ curStep=step; }catch(e){}
+  const fullName=((S.name||"")+(S.surname?(" "+S.surname):"")).trim();
+  const submitted = (typeof document!=="undefined") && document.body.classList.contains('show-dossier');
+  return { name:fullName, cls:(S.cls||""), team:(S.team||""),
+           lesson:LESSON.id, title:LESSON.title,
+           retScore:(S.retScore!=null?S.retScore:null), retTotal:retTot,
+           completed:completed, total:total, rag:(S.rag||""),
+           submitted:submitted, step:curStep, savedAt:new Date().toISOString(), __state:S };
+}
+
+let _mt=null;
+function mirrorToCloud(){ if(!IDENTITY) return; clearTimeout(_mt);
+  _mt=setTimeout(async()=>{ await CloudStore.push(gladSummary()); }, 600); }
+
+/* wrap tryFinish so the "handed in" state syncs too */
+const _tryFinish=tryFinish; tryFinish=function(){ _tryFinish.apply(this,arguments); mirrorToCloud(); };
+
+/* ---- sign-in gate ---- */
+function showGate(){
+  const ov=document.createElement('div'); ov.id='glad-gate';
+  ov.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,12,8,.94);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Georgia,'Times New Roman',serif;";
+  ov.innerHTML=
+    '<div style="max-width:420px;width:100%;background:#f3e8cd;border-top:8px solid #c9a227;border-radius:12px;padding:24px 26px;color:#2a1f15;box-shadow:0 18px 50px rgba(0,0,0,.55);">'
+    +'<div style="font-size:12px;letter-spacing:2px;color:#7c1a16;font-weight:700;text-transform:uppercase;">Roman Gladiators</div>'
+    +'<div style="font-size:23px;color:#5a110e;font-weight:700;margin:2px 0 4px;">Lesson 5 · Gladiator Dossier</div>'
+    +'<div style="font-size:13px;color:#4a3a28;margin-bottom:16px;">Sign in so your dossier saves and follows you to any computer. You still type your name inside.</div>'
+    +'<label style="font-size:13px;color:#7c1a16;font-weight:700;">Class code</label>'
+    +'<input id="g-cls" autocomplete="off" placeholder="e.g. 8B-LAT" style="width:100%;box-sizing:border-box;margin:5px 0 12px;padding:10px;border-radius:7px;border:1px solid #b09a6a;background:#fffdf5;font-size:15px;font-family:inherit;">'
+    +'<label style="font-size:13px;color:#7c1a16;font-weight:700;">Your name</label>'
+    +'<input id="g-cand" autocomplete="off" placeholder="e.g. Marcus" style="width:100%;box-sizing:border-box;margin:5px 0 4px;padding:10px;border-radius:7px;border:1px solid #b09a6a;background:#fffdf5;font-size:15px;font-family:inherit;">'
+    +'<div id="g-err" style="color:#7c1a16;font-size:12.5px;min-height:17px;margin:3px 0 6px;"></div>'
+    +'<button id="g-go" style="width:100%;padding:12px;border:0;border-radius:7px;background:#7c1a16;color:#f3e8cd;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;letter-spacing:1px;">Enter the school</button>'
+    +'<div style="font-size:11.5px;color:#6a5638;margin-top:13px;line-height:1.5;">Enter your <b>name</b> (or candidate number). Your class code comes from your teacher.</div>'
+    +'</div>';
+  document.body.appendChild(ov);
+  document.getElementById('g-go').addEventListener('click',signIn);
+  ov.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); signIn(); } });
+  document.getElementById('g-cls').focus();
+}
+async function signIn(){
+  const cls=(document.getElementById('g-cls').value||'').trim().toUpperCase();
+  const cand=(document.getElementById('g-cand').value||'').trim();
+  const err=document.getElementById('g-err');
+  if(!cls){ err.textContent='Enter your class code.'; return; }
+  if(!/^.{2,40}$/.test(cand)){ err.textContent='Please enter your name (2-40 characters).'; return; }
+  IDENTITY={cls:cls,cand:cand};
+  KEY=KEY_BASE+"_"+cls+"_"+cand;
+  const go2=document.getElementById('g-go'); if(go2) go2.textContent='Opening…';
+  const remote=await CloudStore.pull();
+  if(remote && remote.__state){ try{ localStorage.setItem(KEY,JSON.stringify(remote.__state)); }catch(e){} }
+  S=loadState();
+  const g=document.getElementById('glad-gate'); if(g) g.remove();
+  render(); mirrorToCloud();
+}
+function signOut(){ IDENTITY=null; location.reload(); }
+
+function bootGladiator(){ showGate(); }
+
+bootGladiator();
+</script>
+</body>
+</html>
